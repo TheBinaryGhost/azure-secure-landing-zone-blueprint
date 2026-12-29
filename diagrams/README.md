@@ -1,5 +1,4 @@
 # Architecture Diagrams
 
-The landing-zone topology diagram is maintained as version-controlled **Mermaid** in the root [README.md](../README.md) so it renders directly on GitHub and stays diffable alongside `terraform/`.
-
-To export a static SVG or PNG copy, render the Mermaid block using `mermaid-cli` (`mmdc`) or GitHub's diagram export.
+- [`azure-architecture.png`](azure-architecture.png) — Three-tier Azure landing zone diagram depicting resource group boundary, VNet segmentation (`web-subnet`, `app-subnet`, `db-subnet`, `AzureBastionSubnet`), NSGs, Internal Load Balancer, App VMSS, NAT Gateway, Azure Bastion, Storage Account, and Private Endpoint.
+- Interactive Mermaid version maintained directly in the root [README.md](../README.md).

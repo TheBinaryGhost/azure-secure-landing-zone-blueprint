@@ -10,6 +10,8 @@ A three-tier Microsoft Azure enterprise cloud migration and secure landing zone 
 
 Three-tier Azure migration topology with isolated workload subnets, dedicated NSGs, private Bastion access, and controlled NAT egress:
 
+![Azure Three-Tier Secure Landing Zone Architecture](diagrams/azure-architecture.png)
+
 ```mermaid
 flowchart LR
     Internet(("Internet")) -->|"TCP 80 / 443"| WebPIP["Public IP<br/>(Web Tier)"]
@@ -96,8 +98,9 @@ flowchart LR
 
 ## Alignment & Starter IaC
 
+- **Sample Tier Application:** `app/` (`backend.py` parameterized Flask/MySQL API reading credentials from env vars + `index.html` static frontend)
 - **CIS Azure Foundations Alignment:** [docs/cis-azure-alignment.md](docs/cis-azure-alignment.md)
-- **Diagrams Note:** [diagrams/README.md](diagrams/README.md)
+- **Architecture Diagrams:** [diagrams/azure-architecture.png](diagrams/azure-architecture.png) & [diagrams/README.md](diagrams/README.md)
 - **Starter Terraform Files:** `terraform/`
   - `versions.tf`, `variables.tf`, `main.tf`, `outputs.tf`, `terraform.tfvars.example`
 
