@@ -1,0 +1,13 @@
+# Example non-sensitive values — copy to terraform.tfvars locally (gitignored).
+project_prefix = "org-lz"
+location       = "eastus"
+admin_username = "azureuser"
+
+# Replace with your own SSH PUBLIC key before running terraform plan.
+ssh_public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExamplePlaceholderKeyOnlyDoNotUseInProduction user@example"
+
+tags = {
+  environment         = "reference"
+  managed_by          = "terraform"
+  data_classification = "internal"
+}

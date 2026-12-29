@@ -1,0 +1,21 @@
+# Terraform state & local provider cache
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+crash.log
+override.tf
+override.tf.json
+
+# Variable files containing real values
+*.tfvars
+!*.tfvars.example
+
+# Keys, secrets, OS files
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
