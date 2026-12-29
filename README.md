@@ -2,13 +2,13 @@
 
 A three-tier Microsoft Azure enterprise cloud migration and secure landing zone reference architecture featuring **zero public SSH/RDP exposure**, **subnet-level NSG micro-segmentation**, **controlled NAT egress**, **autoscaling application compute**, **CIS Microsoft Azure Foundations Benchmark alignment**, and **starter reference Terraform IaC**.
 
-> **Reference IaC Notice:** The original design artifact was portal/ARM-configured without exported Terraform state or IaC scripts. All files under `terraform/` are **reference starter Terraform** translated directly from the documented architecture design using non-sensitive example variables. Review, configure remote state, and test in a non-production subscription before deploying.
+> **Reference IaC Notice:** Files under `terraform/` are **reference starter Terraform** translated from the documented three-tier Azure landing zone architecture using non-sensitive example variables. Configure a remote state backend and validate in a non-production subscription before deploying.
 
 ---
 
 ## Reference Architecture Topology
 
-Derived directly from the documented three-tier Azure migration design (neutralized resource naming; original portal screenshots and institutional labels omitted):
+Three-tier Azure migration topology with isolated workload subnets, dedicated NSGs, private Bastion access, and controlled NAT egress:
 
 ```mermaid
 flowchart LR
@@ -57,7 +57,7 @@ flowchart LR
 | `db-subnet` | `10.0.3.0/24` | `db-nsg`, NAT GW | TCP `3306` from `app-subnet` only; TCP `22` from `AzureBastionSubnet` only | Controlled egress via NAT Gateway |
 | `AzureBastionSubnet` | `10.0.4.0/24` | Azure Bastion managed service | HTTPS `443` (Azure Bastion required control plane rules) | Private SSH `22` into workload subnets |
 
-*Note on source design observation:* The original Web NSG permitted TCP `5000` inbound as well as `80/443`, and MySQL was configured with `bind-address = 0.0.0.0` behind the DB NSG. In the starter Terraform and CIS alignment checklist, inbound TCP `5000` is restricted strictly to `app-subnet` from `web-subnet`, and MySQL binding is recommended to be narrowed to the private interface IP / Private Endpoint PaaS.
+*Design hardening note:* In the initial reference configuration, inbound TCP `5000` is restricted strictly to `app-subnet` from `web-subnet` (never exposed on the web tier), and MySQL should be narrowed to its private interface IP or replaced with Azure Database for MySQL – Flexible Server.
 
 ---
 
@@ -67,7 +67,7 @@ flowchart LR
 - **Tiered Network Segmentation:** Dedicated subnets and NSGs isolate the public-facing Nginx web tier, elastic application VMSS tier, and private MySQL database tier.
 - **Controlled Outbound Egress:** `app-subnet` and `db-subnet` route outbound traffic (OS patching, package updates) through a NAT Gateway without assigning public IPs to private VMs.
 - **Elastic Availability:** Internal Standard Load Balancer (`10.0.2.5`) distributes requests across the App VM Scale Set to absorb peak traffic spikes and node failures.
-- **Hybrid & Service Model Rationale:** IaaS handles custom compute and isolated networking; SaaS handles collaboration and identity (Microsoft Entra ID / Microsoft 365); hybrid connectivity preserves sensitive institutional data on-premises where required by regulation.
+- **Hybrid & Service Model Rationale:** IaaS handles custom compute and isolated networking; SaaS handles collaboration and identity (Microsoft Entra ID / Microsoft 365); hybrid connectivity keeps regulated enterprise workloads on-premises where required.
 
 ---
 
@@ -75,7 +75,7 @@ flowchart LR
 
 | Decision | Benefit | Trade-Off / Risk |
 | --- | --- | --- |
-| Single-VM Web & DB tiers (non-HA) | Lower lab/pilot compute cost | Single point of failure for Nginx frontend and MySQL DB; no multi-AZ failover |
+| Single-VM Web & DB tiers (non-HA) | Lower pilot/non-production compute cost | Single point of failure for Nginx frontend and MySQL DB; no multi-AZ failover |
 | Lightweight VM SKUs & Standard storage | Predictable test budget | Latency spikes under heavy concurrency; reduced IOPS |
 | Self-managed MySQL on Ubuntu VM | Full OS/config control, zero PaaS lock-in | High operational toil: manual patching, TLS, backup testing, and `0.0.0.0` bind risk |
 | Azure Bastion + NAT Gateway | Eliminates public SSH/RDP and VM public IPs | Fixed monthly base cost even at low traffic (evaluate Bastion Developer SKU for non-prod) |
@@ -97,7 +97,7 @@ flowchart LR
 ## Alignment & Starter IaC
 
 - **CIS Azure Foundations Alignment:** [docs/cis-azure-alignment.md](docs/cis-azure-alignment.md)
-- **Diagrams Note:** [diagrams/README.md](diagrams/README.md) (raw PNGs containing institutional resource labels / AI-generated text typos were excluded)
+- **Diagrams Note:** [diagrams/README.md](diagrams/README.md)
 - **Starter Terraform Files:** `terraform/`
   - `versions.tf`, `variables.tf`, `main.tf`, `outputs.tf`, `terraform.tfvars.example`
 
@@ -109,7 +109,7 @@ terraform fmt -check
 terraform validate
 ```
 
-*(Note: `terraform` CLI was not installed in the staging environment; syntax validation status is marked "Not executed locally — run `terraform fmt -check && terraform validate` before deployment".)*
+*(Note: Run `terraform fmt -check && terraform validate` in an environment with Terraform CLI ≥1.5.0 installed before deployment; local Terraform CLI validation was not executed in this release.)*
 
 ---
 
